@@ -1,0 +1,2251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DiGi Travel Hub — Smart Flight Fare, Nearby Airports & UPI QR</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #060913;
+            --bg-card: rgba(15, 23, 42, 0.85);
+            --bg-card-hover: rgba(22, 33, 58, 0.96);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-green: #10b981;
+            --accent-gradient: linear-gradient(135deg, #0284c7 0%, #10b981 100%);
+            --border-glass: rgba(255, 255, 255, 0.16);
+            --shadow-glass: 0 12px 32px rgba(0, 0, 0, 0.55);
+            --input-bg: rgba(10, 16, 30, 0.95);
+            --modal-bg: #0f172a;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #eef2f6;
+            --bg-card: rgba(255, 255, 255, 0.94);
+            --bg-card-hover: rgba(255, 255, 255, 0.99);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --accent-blue: #0284c7;
+            --accent-green: #059669;
+            --border-glass: rgba(15, 23, 42, 0.14);
+            --shadow-glass: 0 8px 24px rgba(148, 163, 184, 0.25);
+            --input-bg: #ffffff;
+            --modal-bg: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            background-image: 
+                radial-gradient(circle at 12% 18%, rgba(2, 132, 199, 0.18), transparent 40%),
+                radial-gradient(circle at 88% 82%, rgba(16, 185, 129, 0.18), transparent 40%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding-bottom: 65px;
+            font-size: 16px;
+        }
+
+        /* Sticky Header with Larger Controls */
+        header {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-glass);
+            padding: 14px 26px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 150;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand img {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2.5px solid var(--accent-green);
+        }
+
+        .brand-title h1 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-title span {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            display: block;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .header-sector-pill {
+            background: var(--input-bg);
+            border: 1.5px solid var(--border-glass);
+            padding: 9px 15px;
+            border-radius: 24px;
+            font-size: 0.88rem;
+            color: var(--accent-blue);
+            font-weight: 600;
+        }
+
+        .eye-toggle-btn {
+            background: var(--input-bg);
+            border: 1.5px solid var(--border-glass);
+            color: var(--text-secondary);
+            padding: 10px 18px;
+            border-radius: 24px;
+            cursor: pointer;
+            font-size: 0.92rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 44px;
+        }
+
+        .eye-toggle-btn.active {
+            background: rgba(239, 68, 68, 0.18);
+            border-color: #ef4444;
+            color: #f87171;
+        }
+
+        .settings-btn, .theme-btn {
+            background: var(--input-bg);
+            border: 1.5px solid var(--border-glass);
+            color: var(--text-primary);
+            padding: 10px 16px;
+            border-radius: 24px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            min-height: 44px;
+        }
+
+        .settings-btn:hover, .theme-btn:hover {
+            border-color: var(--accent-blue);
+        }
+
+        .container {
+            max-width: 1320px;
+            margin: 22px auto;
+            padding: 0 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid var(--border-glass);
+            color: var(--text-secondary);
+            padding: 13px 24px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            min-height: 48px;
+        }
+
+        .tab-btn.active {
+            background: var(--accent-gradient);
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 4px 18px rgba(16, 185, 129, 0.35);
+        }
+
+        .glass-panel {
+            background: var(--bg-card);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1.5px solid var(--border-glass);
+            border-radius: 22px;
+            padding: 24px;
+            box-shadow: var(--shadow-glass);
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 1.12rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* Search Grid with Larger Columns & Inputs */
+        .search-grid {
+            display: grid;
+            grid-template-columns: 1.4fr auto 1.4fr 1.1fr auto;
+            gap: 14px;
+            align-items: end;
+        }
+
+        @media (max-width: 1020px) {
+            .search-grid {
+                grid-template-columns: 1fr;
+            }
+            .swap-pill-btn {
+                justify-self: center;
+                width: 140px !important;
+            }
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            gap: 8px;
+        }
+
+        .label-row label {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        /* Larger Individual Nearby Button for From & To */
+        .mini-nearby-btn {
+            background: var(--input-bg);
+            border: 1.5px solid var(--border-glass);
+            color: var(--text-secondary);
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 34px;
+        }
+
+        .mini-nearby-btn:hover {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        .mini-nearby-btn.active {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        .mini-nearby-badge {
+            background: var(--accent-blue);
+            color: #fff;
+            font-size: 0.72rem;
+            padding: 2px 7px;
+            border-radius: 8px;
+        }
+
+        /* Taller Smart Airport Code Input Box */
+        .airport-input-box {
+            display: flex;
+            align-items: center;
+            background: var(--input-bg);
+            border: 1.5px solid var(--border-glass);
+            border-radius: 15px;
+            height: 60px;
+            padding: 0 14px;
+            position: relative;
+        }
+
+        .airport-input-box:focus-within {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
+        .airport-input-box input {
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.22rem;
+            font-weight: 700;
+            width: 84px;
+            text-transform: uppercase;
+            outline: none;
+            padding: 0;
+            height: 100%;
+            box-shadow: none !important;
+        }
+
+        .airport-sub-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex: 1;
+            border-left: 1.5px solid var(--border-glass);
+            padding-left: 12px;
+            pointer-events: none;
+        }
+
+        .clear-code-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 4px 8px;
+        }
+
+        .clear-code-btn:hover {
+            color: #ef4444;
+        }
+
+        /* Separate Popover for From Nearby & To Nearby */
+        .side-nearby-popover {
+            position: absolute;
+            top: 96px;
+            left: 0;
+            width: 350px;
+            max-width: 92vw;
+            background: var(--modal-bg);
+            border: 2px solid var(--accent-green);
+            border-radius: 16px;
+            padding: 16px;
+            z-index: 190;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
+        }
+
+        .nearby-pop-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-glass);
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--accent-green);
+        }
+
+        .nearby-checklist {
+            max-height: 240px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nearby-check-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--input-bg);
+            border: 1.5px solid var(--border-glass);
+            padding: 10px 12px;
+            border-radius: 11px;
+            cursor: pointer;
+            font-size: 0.88rem;
+        }
+
+        .nearby-check-item:hover {
+            border-color: var(--accent-blue);
+        }
+
+        .nearby-check-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nearby-check-left input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent-green);
+            cursor: pointer;
+        }
+
+        .dist-badge {
+            font-size: 0.76rem;
+            color: var(--accent-green);
+            background: rgba(16, 185, 129, 0.16);
+            padding: 3px 8px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .nearby-pop-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-glass);
+        }
+
+        .mini-link-btn {
+            background: none;
+            border: none;
+            color: var(--accent-blue);
+            font-size: 0.82rem;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        /* Taller Date Picker Trigger Box */
+        .date-trigger-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--input-bg);
+            border: 1.5px solid var(--border-glass);
+            border-radius: 15px;
+            height: 60px;
+            padding: 0 16px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .date-trigger-box:hover {
+            border-color: var(--accent-blue);
+        }
+
+        .date-fare-pill {
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 9px;
+            font-weight: 600;
+        }
+
+        .fare-low { background: rgba(16, 185, 129, 0.22); color: #10b981; }
+        .fare-mid { background: rgba(245, 158, 11, 0.22); color: #fbbf24; }
+        .fare-high { background: rgba(239, 68, 68, 0.22); color: #f87171; }
+
+        /* Color-coded Fare Calendar Popover */
+        .calendar-popover {
+            position: absolute;
+            top: 96px;
+            right: 0;
+            width: 360px;
+            background: var(--modal-bg);
+            border: 2px solid var(--accent-blue);
+            border-radius: 18px;
+            padding: 18px;
+            z-index: 185;
+            box-shadow: 0 18px 40px rgba(0,0,0,0.8);
+        }
+
+        .cal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .cal-nav-btn {
+            background: var(--input-bg);
+            border: 1.5px solid var(--border-glass);
+            color: var(--text-primary);
+            padding: 6px 13px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .cal-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .cal-days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+
+        .cal-day {
+            border-radius: 10px;
+            padding: 7px 2px;
+            text-align: center;
+            cursor: pointer;
+            border: 1px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .cal-day:hover {
+            transform: scale(1.06);
+            border-color: var(--accent-blue);
+        }
+
+        .cal-day.selected {
+            outline: 2.5px solid #38bdf8;
+        }
+
+        .cal-day .d-num {
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .cal-day .d-rate {
+            font-size: 0.68rem;
+            font-weight: 600;
+        }
+
+        .cal-green { background: rgba(16, 185, 129, 0.22); color: #34d399; }
+        .cal-yellow { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+        .cal-red { background: rgba(239, 68, 68, 0.22); color: #f87171; }
+
+        .cal-legend {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-glass);
+            font-size: 0.78rem;
+        }
+
+        /* Larger Swap Button */
+        .swap-pill-btn {
+            background: var(--accent-gradient);
+            border: none;
+            color: #ffffff;
+            height: 60px;
+            padding: 0 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 1.55rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+        }
+
+        .swap-pill-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Autocomplete Dropdown */
+        .autocomplete-list {
+            position: absolute;
+            top: 96px;
+            left: 0;
+            right: 0;
+            background: var(--modal-bg);
+            border: 2px solid var(--accent-blue);
+            border-radius: 14px;
+            max-height: 280px;
+            overflow-y: auto;
+            z-index: 165;
+            box-shadow: 0 14px 32px rgba(0,0,0,0.75);
+        }
+
+        .autocomplete-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            font-size: 0.94rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .autocomplete-item:last-child {
+            border-bottom: none;
+        }
+
+        .autocomplete-item:hover {
+            background: rgba(56, 189, 248, 0.2);
+        }
+
+        .ac-badge {
+            font-size: 0.75rem;
+            background: rgba(16, 185, 129, 0.22);
+            color: var(--accent-green);
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        /* Larger Luggage Filter Buttons & History Chips */
+        .filter-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px dashed var(--border-glass);
+        }
+
+        .luggage-pills {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .luggage-btn {
+            background: var(--input-bg);
+            border: 1.5px solid var(--border-glass);
+            color: var(--text-secondary);
+            padding: 10px 18px;
+            border-radius: 22px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            min-height: 44px;
+        }
+
+        .luggage-btn.active {
+            background: rgba(16, 185, 129, 0.22);
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+            font-weight: 600;
+        }
+
+        .history-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .history-chip {
+            background: rgba(56, 189, 248, 0.14);
+            border: 1.5px solid rgba(56, 189, 248, 0.35);
+            color: var(--accent-blue);
+            padding: 8px 15px;
+            border-radius: 22px;
+            font-size: 0.86rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .history-chip:hover {
+            background: var(--accent-blue);
+            color: #fff;
+        }
+
+        .btn-primary {
+            background: var(--accent-gradient);
+            border: none;
+            color: #ffffff;
+            padding: 0 28px;
+            border-radius: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1.05rem;
+            white-space: nowrap;
+            height: 60px;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid var(--accent-blue);
+            color: var(--accent-blue);
+            padding: 11px 18px;
+            border-radius: 12px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            min-height: 46px;
+        }
+
+        /* Wider Flight Cards Grid */
+        .flight-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(410px, 1fr));
+            gap: 24px;
+        }
+
+        @media (max-width: 480px) {
+            .flight-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .flight-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(18px);
+            border: 1.5px solid var(--border-glass);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: var(--shadow-glass);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .flight-card.cheapest-card {
+            border: 2.5px solid var(--accent-green);
+        }
+
+        .lowest-tag {
+            position: absolute;
+            top: -13px;
+            right: 20px;
+            background: var(--accent-green);
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 4px 14px;
+            border-radius: 14px;
+        }
+
+        .sector-tag {
+            display: inline-block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: rgba(56, 189, 248, 0.18);
+            color: var(--accent-blue);
+            padding: 4px 11px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .airline-link {
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 1.15rem;
+        }
+
+        .airline-link:hover {
+            color: var(--accent-blue);
+        }
+
+        .flight-no {
+            font-size: 0.86rem;
+            background: rgba(56, 189, 248, 0.16);
+            color: var(--accent-blue);
+            padding: 5px 11px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .route-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 12px 0;
+        }
+
+        .time-box strong {
+            font-size: 1.38rem;
+            display: block;
+        }
+
+        .time-box span {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        .duration-box {
+            text-align: center;
+            font-size: 0.84rem;
+            color: var(--accent-green);
+            font-weight: 500;
+        }
+
+        .baggage-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 12px 0;
+        }
+
+        .bag-box {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1.5px solid var(--border-glass);
+            border-radius: 12px;
+            padding: 11px 13px;
+        }
+
+        [data-theme="light"] .bag-box {
+            background: rgba(0, 0, 0, 0.04);
+        }
+
+        .bag-box span.bag-lbl {
+            display: block;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin-bottom: 2px;
+        }
+
+        .bag-box strong {
+            display: block;
+            font-size: 1.14rem;
+            color: var(--text-primary);
+        }
+
+        .bag-box.with-bag strong {
+            color: var(--accent-green);
+        }
+
+        /* Red Net Site Rate (Hidden when Eye Button is OFF) */
+        .net-rate-red {
+            display: block;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: #f87171;
+            margin-top: 3px;
+        }
+
+        body.hide-net-rates .net-rate-red {
+            display: none !important;
+        }
+
+        .portal-rates {
+            margin: 12px 0;
+            background: rgba(0, 0, 0, 0.22);
+            border-radius: 14px;
+            padding: 14px;
+        }
+
+        [data-theme="light"] .portal-rates {
+            background: rgba(0, 0, 0, 0.04);
+        }
+
+        .portal-rates-title {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .portal-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        /* Bigger, Easy-to-Tap Portal Rows & Share Switch */
+        .portal-chip-wrap {
+            display: flex;
+            align-items: stretch;
+            background: var(--input-bg);
+            border: 1.5px solid var(--border-glass);
+            border-radius: 12px;
+            overflow: hidden;
+            min-height: 52px;
+        }
+
+        .portal-chip-wrap:hover {
+            border-color: var(--accent-green);
+            transform: translateY(-1px);
+        }
+
+        .portal-chip-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 14px;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-size: 0.94rem;
+            font-weight: 500;
+            flex: 1;
+        }
+
+        .portal-price-stack {
+            text-align: right;
+            line-height: 1.2;
+        }
+
+        .portal-chip-link .p-price {
+            display: block;
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: var(--accent-green);
+        }
+
+        .portal-chip-link .p-net-red {
+            display: block;
+            font-size: 0.74rem;
+            color: #f87171;
+            font-weight: 600;
+        }
+
+        body.hide-net-rates .p-net-red {
+            display: none !important;
+        }
+
+        .portal-quote-btn {
+            background: rgba(16, 185, 129, 0.18);
+            border: none;
+            border-left: 1.5px solid var(--border-glass);
+            color: var(--accent-green);
+            padding: 0 18px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .portal-quote-btn:hover {
+            background: var(--accent-green);
+            color: #ffffff;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .card-actions button {
+            flex: 1;
+            min-height: 50px;
+        }
+
+        .btn-alert {
+            background: rgba(245, 158, 11, 0.18);
+            border: 1.5px solid rgba(245, 158, 11, 0.5);
+            color: #fbbf24;
+            padding: 12px 14px;
+            border-radius: 13px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-share {
+            background: var(--accent-gradient);
+            border: none;
+            color: #fff;
+            padding: 12px 14px;
+            border-radius: 13px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.84);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .modal-box {
+            background: var(--modal-bg);
+            border: 1.5px solid var(--border-glass);
+            border-radius: 22px;
+            max-width: 530px;
+            width: 100%;
+            padding: 24px;
+            box-shadow: var(--shadow-glass);
+            max-height: 94vh;
+            overflow-y: auto;
+        }
+
+        .modal-box input[type="number"], 
+        .modal-box input[type="text"], 
+        .modal-box input[type="date"] {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1.5px solid var(--border-glass);
+            color: var(--text-primary);
+            padding: 12px 16px;
+            border-radius: 12px;
+            height: 52px;
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        /* Rich Black-Glass Customer Quote Card with QR Code */
+        .customer-preview-card {
+            background: linear-gradient(145deg, #070d19, #101d32);
+            border: 1.5px solid rgba(56, 189, 248, 0.45);
+            border-radius: 18px;
+            padding: 18px;
+            color: #f8fafc;
+            margin: 14px 0;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+        }
+
+        .customer-preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px dashed rgba(255,255,255,0.25);
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+
+        .upi-qr-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1.5px solid rgba(16, 185, 129, 0.4);
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-top: 14px;
+        }
+
+        .upi-qr-box {
+            background: #ffffff;
+            padding: 7px;
+            border-radius: 12px;
+            width: 108px;
+            height: 108px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .upi-qr-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .upi-pay-details {
+            flex: 1;
+            font-size: 0.86rem;
+        }
+
+        .upi-pay-details strong {
+            color: #10b981;
+            font-size: 0.96rem;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .upi-pay-btn {
+            display: inline-block;
+            margin-top: 8px;
+            background: var(--accent-gradient);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 7px 14px;
+            border-radius: 9px;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="hide-net-rates">
+
+<!-- STICKY TOP BAR WITH ALWAYS-VISIBLE EYE TOGGLE & UPI SETTINGS -->
+<header>
+    <div class="brand">
+        <img src="https://i.imgur.com/GLqbAYC.png" alt="DiGi Logo">
+        <div class="brand-title">
+            <h1>DiGi Travel Hub</h1>
+            <span>Smart Fare Comparator, Nearby Airports &amp; Auto-Amount UPI QR</span>
+        </div>
+    </div>
+
+    <div class="header-controls">
+        <div class="header-sector-pill" id="headerSectorInfo">CCJ &#8594; DXB &bull; 2026-12-15</div>
+        <button type="button" class="eye-toggle-btn" id="eyeNetToggleBtn" onclick="toggleNetRatesVisibility()" title="Show/Hide Actual Site Net Rates">
+            <span id="eyeIcon">&#128065;</span>
+            <span id="eyeLabel">Site Rate: OFF</span>
+        </button>
+        <button type="button" class="settings-btn" onclick="openUpiSettingsModal()" title="Configure UPI ID &amp; Business Name">&#9881; UPI Settings</button>
+        <button class="theme-btn" onclick="toggleTheme()" id="themeToggle">&#9728; Day Mode</button>
+    </div>
+</header>
+
+<div class="container">
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('searchTab', this)">&#9992; Flight Search &amp; Portals</button>
+        <button class="tab-btn" onclick="switchTab('alertsTab', this)">&#128276; Price Alerts (<span id="alertCount">1</span>)</button>
+    </div>
+
+    <!-- TAB 1: FLIGHT SEARCH & PORTALS -->
+    <div id="searchTab" class="tab-content">
+        <div class="glass-panel">
+            <div class="section-title">
+                <span>Search Sector (Customer Rate Shown &bull; Eye Button Reveals Site Rate)</span>
+            </div>
+
+            <div class="search-grid">
+                <!-- FROM INPUT + SEPARATE FROM NEARBY BUTTON -->
+                <div class="input-group" id="fromGroupWrapper">
+                    <div class="label-row">
+                        <label>From (Code / City / Country)</label>
+                        <button type="button" class="mini-nearby-btn" id="fromNearbyBtn" onclick="toggleSideNearbyPopover(event, 'from')">
+                            <span>&#128205; From Nearby</span>
+                            <span class="mini-nearby-badge" id="fromNearbyBadge">OFF</span>
+                        </button>
+                    </div>
+                    <div class="airport-input-box">
+                        <input type="text" id="fromCode" value="CCJ" placeholder="CCJ" autocomplete="off" oninput="onAirportInput('from')" onfocus="onAirportInput('from')">
+                        <span class="airport-sub-label" id="fromFullName">Kozhikode (Calicut), India</span>
+                        <button class="clear-code-btn" onclick="clearAirportField('from')" title="Clear">&#10005;</button>
+                    </div>
+                    <div id="fromList" class="autocomplete-list hidden"></div>
+
+                    <!-- FROM NEARBY POPOVER -->
+                    <div id="fromNearbyPopover" class="side-nearby-popover hidden" onclick="event.stopPropagation()">
+                        <div class="nearby-pop-header">
+                            <span>&#128205; Departure Nearby Airports</span>
+                            <button onclick="closeAllNearbyPopovers()" style="background:none;border:none;color:var(--text-secondary);font-size:1.15rem;cursor:pointer;">&#10005;</button>
+                        </div>
+                        <div id="nearbyFromList" class="nearby-checklist"></div>
+                        <div class="nearby-pop-footer">
+                            <div>
+                                <button type="button" class="mini-link-btn" onclick="selectAllSideNearby('from', true)">Select All</button> &middot; 
+                                <button type="button" class="mini-link-btn" onclick="selectAllSideNearby('from', false)">Reset</button>
+                            </div>
+                            <button type="button" class="btn-primary" style="height:38px; padding:0 18px; font-size:0.88rem;" onclick="applySideNearbyAndSearch()">Apply</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SWAP BUTTON WITH CLEAR DOUBLE ARROWS -->
+                <button class="swap-pill-btn" onclick="swapMainSectors()" title="Swap From &amp; To">&#8644;</button>
+
+                <!-- TO INPUT + SEPARATE TO NEARBY BUTTON -->
+                <div class="input-group" id="toGroupWrapper">
+                    <div class="label-row">
+                        <label>To (Code / City / Country)</label>
+                        <button type="button" class="mini-nearby-btn" id="toNearbyBtn" onclick="toggleSideNearbyPopover(event, 'to')">
+                            <span>&#128205; To Nearby</span>
+                            <span class="mini-nearby-badge" id="toNearbyBadge">OFF</span>
+                        </button>
+                    </div>
+                    <div class="airport-input-box">
+                        <input type="text" id="toCode" value="DXB" placeholder="DXB" autocomplete="off" oninput="onAirportInput('to')" onfocus="onAirportInput('to')">
+                        <span class="airport-sub-label" id="toFullName">Dubai International, UAE</span>
+                        <button class="clear-code-btn" onclick="clearAirportField('to')" title="Clear">&#10005;</button>
+                    </div>
+                    <div id="toList" class="autocomplete-list hidden"></div>
+
+                    <!-- TO NEARBY POPOVER -->
+                    <div id="toNearbyPopover" class="side-nearby-popover hidden" onclick="event.stopPropagation()">
+                        <div class="nearby-pop-header">
+                            <span>&#128205; Arrival Nearby Airports</span>
+                            <button onclick="closeAllNearbyPopovers()" style="background:none;border:none;color:var(--text-secondary);font-size:1.15rem;cursor:pointer;">&#10005;</button>
+                        </div>
+                        <div id="nearbyToList" class="nearby-checklist"></div>
+                        <div class="nearby-pop-footer">
+                            <div>
+                                <button type="button" class="mini-link-btn" onclick="selectAllSideNearby('to', true)">Select All</button> &middot; 
+                                <button type="button" class="mini-link-btn" onclick="selectAllSideNearby('to', false)">Reset</button>
+                            </div>
+                            <button type="button" class="btn-primary" style="height:38px; padding:0 18px; font-size:0.88rem;" onclick="applySideNearbyAndSearch()">Apply</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COLOR-CODED FARE DATE PICKER -->
+                <div class="input-group">
+                    <div class="label-row">
+                        <label>Travel Date (Fare Calendar)</label>
+                    </div>
+                    <div class="date-trigger-box" onclick="toggleFareCalendar(event)">
+                        <span id="selectedDateText">2026-12-15</span>
+                        <span class="date-fare-pill fare-low" id="selectedDateBadge">&#8377;11,450</span>
+                    </div>
+                    <div id="fareCalendarPopover" class="calendar-popover hidden" onclick="event.stopPropagation()">
+                        <div class="cal-header">
+                            <button class="cal-nav-btn" onclick="changeCalMonth(-1)">&#9664;</button>
+                            <span id="calMonthTitle">December 2026</span>
+                            <button class="cal-nav-btn" onclick="changeCalMonth(1)">&#9654;</button>
+                        </div>
+                        <div class="cal-weekdays">
+                            <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                        </div>
+                        <div class="cal-days-grid" id="calDaysGrid"></div>
+                        <div class="cal-legend">
+                            <span style="color:#34d399;">&#9679; Low Fare</span>
+                            <span style="color:#fbbf24;">&#9679; Medium</span>
+                            <span style="color:#f87171;">&#9679; High Fare</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-primary" onclick="executeSearch()">Search</button>
+            </div>
+
+            <!-- Baggage Mode & Search History Toolbar -->
+            <div class="filter-toolbar">
+                <div class="luggage-pills">
+                    <button class="luggage-btn active" onclick="setLuggageMode('both', this)">&#129523; Show Both (No Bag &amp; With Bag)</button>
+                    <button class="luggage-btn" onclick="setLuggageMode('nobag', this)">&#127890; Hand Bag Only (Lowest)</button>
+                    <button class="luggage-btn" onclick="setLuggageMode('withbag', this)">&#128188; With Check-in Bag (20-30kg)</button>
+                </div>
+
+                <div class="history-bar">
+                    <span style="font-size:0.88rem; color:var(--text-secondary); font-weight:500;">&#128338; Recent:</span>
+                    <div id="historyChips" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="flightResults" class="flight-cards"></div>
+    </div>
+
+    <!-- TAB 2: PRICE ALERTS -->
+    <div id="alertsTab" class="tab-content hidden">
+        <div class="glass-panel">
+            <div class="section-title">Set New Target Price Alert</div>
+            <div class="search-grid">
+                <div class="input-group">
+                    <div class="label-row"><label>From Code</label></div>
+                    <div class="airport-input-box">
+                        <input type="text" id="alertFromCode" value="CCJ" oninput="onAlertAirportInput('alertFrom')">
+                        <span class="airport-sub-label" id="alertFromFull">Kozhikode, India</span>
+                    </div>
+                </div>
+
+                <button class="swap-pill-btn" onclick="swapAlertSectors()" title="Swap">&#8644;</button>
+
+                <div class="input-group">
+                    <div class="label-row"><label>To Code</label></div>
+                    <div class="airport-input-box">
+                        <input type="text" id="alertToCode" value="DXB" oninput="onAlertAirportInput('alertTo')">
+                        <span class="airport-sub-label" id="alertToFull">Dubai International, UAE</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <div class="label-row"><label>Date &amp; Target Price (&#8377;)</label></div>
+                    <div style="display:flex; gap:10px;">
+                        <input type="date" id="alertDate" value="2026-12-15" style="background:var(--input-bg); border:1.5px solid var(--border-glass); color:var(--text-primary); border-radius:14px; padding:0 12px; height:60px; font-size:0.96rem;">
+                        <input type="number" id="alertTarget" placeholder="Target" value="11500" style="background:var(--input-bg); border:1.5px solid var(--border-glass); color:var(--text-primary); border-radius:14px; padding:0 14px; height:60px; font-size:1rem;">
+                    </div>
+                </div>
+
+                <button class="btn-primary" onclick="addManualAlert()">+ Add Alert</button>
+            </div>
+        </div>
+
+        <div id="alertsList" class="flight-cards"></div>
+    </div>
+</div>
+
+<!-- CUSTOMER SHARE & MARKUP MODAL (ALWAYS CUSTOMER RATE + AUTO-AMOUNT UPI QR) -->
+<div class="modal-overlay" id="shareModal">
+    <div class="modal-box">
+        <div class="section-title">
+            <span>Customer Quote &amp; Payment QR</span>
+            <button onclick="closeModal('shareModal')" style="background:none;border:none;color:var(--text-secondary);font-size:1.5rem;cursor:pointer;">&#10005;</button>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-bottom:12px;">
+            <button class="luggage-btn active" style="flex:1;" id="modalNoBagBtn" onclick="selectModalFareType('nobag')">&#127890; Hand Bag Only</button>
+            <button class="luggage-btn" style="flex:1;" id="modalWithBagBtn" onclick="selectModalFareType('withbag')">&#129523; With Check-in Bag</button>
+        </div>
+        
+        <div class="input-group" style="margin-bottom:10px;">
+            <div class="label-row">
+                <label>Customer Final Fare (&#8377;) &mdash; Auto-updates QR &amp; UPI Link</label>
+                <button type="button" class="mini-link-btn" onclick="openUpiSettingsModal()">Edit UPI ID</button>
+            </div>
+            <input type="number" id="customQuotePrice" oninput="updateQuotePreview()">
+        </div>
+
+        <div class="customer-preview-card">
+            <div class="customer-preview-header">
+                <strong style="color:#38bdf8; font-size:1.05rem;" id="qBizHeader">DiGi Travel Services</strong>
+                <span id="qDate" style="font-size:0.86rem; color:#94a3b8;"></span>
+            </div>
+            <div style="font-size:1.15rem; font-weight:700; margin-bottom:5px;" id="qRoute"></div>
+            <div style="font-size:0.94rem; color:#cbd5e1; margin-bottom:6px;" id="qAirline"></div>
+            <div style="font-size:0.86rem; color:#fbbf24; margin-bottom:12px;" id="qBaggageInfo"></div>
+            <div style="display:flex; justify-content:space-between; background:rgba(255,255,255,0.06); padding:11px 13px; border-radius:10px; margin-bottom:12px;">
+                <div>
+                    <small style="color:#94a3b8; display:block; font-size:0.78rem;">Departure</small>
+                    <strong style="font-size:1.08rem;" id="qDep"></strong>
+                </div>
+                <div style="text-align:center;">
+                    <small style="color:#10b981; display:block; font-size:0.82rem;" id="qStops"></small>
+                    <span style="font-size:0.76rem; color:#94a3b8;">Schedule</span>
+                </div>
+                <div style="text-align:right;">
+                    <small style="color:#94a3b8; display:block; font-size:0.78rem;">Arrival</small>
+                    <strong style="font-size:1.08rem;" id="qArr"></strong>
+                </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:0.92rem; color:#94a3b8;">Total Ticket Fare:</span>
+                <strong style="font-size:1.5rem; color:#10b981;" id="qFinalPrice"></strong>
+            </div>
+
+            <!-- Auto-Amount UPI QR Code Block -->
+            <div class="upi-qr-section" id="qUpiBlock">
+                <div class="upi-qr-box">
+                    <img id="qQrImage" src="" alt="Scan UPI QR">
+                </div>
+                <div class="upi-pay-details">
+                    <strong>Scan &amp; Pay Exact Fare</strong>
+                    <div style="color:#cbd5e1; word-break:break-all;" id="qUpiIdDisplay">UPI: digihub@federal</div>
+                    <div style="color:#94a3b8; font-size:0.76rem; margin-top:3px;">Amount auto-fills in GPay / PhonePe / Paytm</div>
+                    <a id="qDirectUpiLink" href="#" class="upi-pay-btn">&#8599; Pay Now via UPI App</a>
+                </div>
+            </div>
+        </div>
+
+        <div style="display:flex; gap:12px;">
+            <button class="btn-primary" style="flex:1; background:#25D366; height:52px; font-size:1rem;" onclick="shareToWhatsApp()">&#8599; WhatsApp Share</button>
+            <button class="btn-outline" style="height:52px;" onclick="copyQuoteText()">&#128203; Copy Quote</button>
+        </div>
+    </div>
+</div>
+
+<!-- UPI SETTINGS MODAL (SAVED IN BROWSER STORAGE) -->
+<div class="modal-overlay" id="upiSettingsModal">
+    <div class="modal-box">
+        <div class="section-title">
+            <span>&#9881; Configure UPI &amp; Business Details</span>
+            <button onclick="closeModal('upiSettingsModal')" style="background:none;border:none;color:var(--text-secondary);font-size:1.5rem;cursor:pointer;">&#10005;</button>
+        </div>
+
+        <div class="input-group" style="margin-bottom:14px;">
+            <div class="label-row"><label>Business / Agency Name</label></div>
+            <input type="text" id="settingBizName" placeholder="DiGi Travel Services">
+        </div>
+
+        <div class="input-group" style="margin-bottom:16px;">
+            <div class="label-row"><label>Your UPI ID (Federal Bank / GPay / PhonePe)</label></div>
+            <input type="text" id="settingUpiId" placeholder="yourname@okaxis or yourid@federal">
+        </div>
+
+        <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:16px;">
+            * Saved automatically in this browser. Every customer quote will generate a dynamic QR code &amp; UPI payment link with the exact ticket amount pre-filled.
+        </p>
+
+        <div style="display:flex; gap:12px;">
+            <button class="btn-primary" style="flex:1; height:52px;" onclick="saveUpiSettings()">&#10004; Save Settings</button>
+            <button class="btn-outline" style="height:52px;" onclick="closeModal('upiSettingsModal')">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const CUSTOMER_MARKUP = 1000;
+    let showNetRates = false;
+
+    let upiSettings = {
+        bizName: localStorage.getItem('digi_travel_biz_name') || 'DiGi Travel Services',
+        upiId: localStorage.getItem('digi_travel_upi_id') || 'digihub@federal'
+    };
+
+    const airportDatabase = [
+        { code: "CCJ", name: "Kozhikode (Calicut)", country: "India", lat: 11.1368, lon: 75.9553 },
+        { code: "CNN", name: "Kannur International", country: "India", lat: 11.9186, lon: 75.5472 },
+        { code: "COK", name: "Kochi (Cochin)", country: "India", lat: 10.1520, lon: 76.4019 },
+        { code: "CJB", name: "Coimbatore", country: "India", lat: 11.0300, lon: 77.0434 },
+        { code: "IXE", name: "Mangaluru", country: "India", lat: 12.9613, lon: 74.8901 },
+        { code: "TRV", name: "Thiruvananthapuram", country: "India", lat: 8.4821, lon: 76.9201 },
+        { code: "BLR", name: "Bengaluru", country: "India", lat: 13.1986, lon: 77.7066 },
+        { code: "MAA", name: "Chennai", country: "India", lat: 12.9941, lon: 80.1709 },
+        { code: "BOM", name: "Mumbai", country: "India", lat: 19.0896, lon: 72.8656 },
+        { code: "DEL", name: "New Delhi", country: "India", lat: 28.5562, lon: 77.1000 },
+        { code: "DXB", name: "Dubai International", country: "UAE", lat: 25.2532, lon: 55.3657 },
+        { code: "SHJ", name: "Sharjah International", country: "UAE", lat: 25.3286, lon: 55.5172 },
+        { code: "DWC", name: "Dubai Al Maktoum", country: "UAE", lat: 24.8967, lon: 55.1614 },
+        { code: "RKT", name: "Ras Al Khaimah", country: "UAE", lat: 25.6135, lon: 55.9388 },
+        { code: "AUH", name: "Abu Dhabi Zayed Intl", country: "UAE", lat: 24.4330, lon: 54.6511 },
+        { code: "AAN", name: "Al Ain International", country: "UAE", lat: 24.2617, lon: 55.6092 },
+        { code: "FJR", name: "Fujairah International", country: "UAE", lat: 25.1122, lon: 56.3240 },
+        { code: "DOH", name: "Doha Hamad Intl", country: "Qatar", lat: 25.2731, lon: 51.6081 },
+        { code: "DMM", name: "Dammam King Fahd", country: "Saudi Arabia", lat: 26.4712, lon: 49.7979 },
+        { code: "BAH", name: "Bahrain International", country: "Bahrain", lat: 26.2708, lon: 50.6336 },
+        { code: "RUH", name: "Riyadh King Khalid", country: "Saudi Arabia", lat: 24.9576, lon: 46.6988 },
+        { code: "JED", name: "Jeddah King Abdulaziz", country: "Saudi Arabia", lat: 21.6796, lon: 39.1565 },
+        { code: "MED", name: "Madinah Prince Mohammad", country: "Saudi Arabia", lat: 24.5534, lon: 39.7051 },
+        { code: "MCT", name: "Muscat International", country: "Oman", lat: 23.5933, lon: 58.2844 },
+        { code: "SLL", name: "Salalah", country: "Oman", lat: 17.0387, lon: 54.0913 },
+        { code: "KWI", name: "Kuwait International", country: "Kuwait", lat: 29.2266, lon: 47.9689 }
+    ];
+
+    function calcDistanceKm(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+        const a = Math.sin(dLat / 2) ** 2 +
+                  Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                  Math.sin(dLon / 2) ** 2;
+        return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    function getNearbyAirportsSorted(code, maxKm = 450) {
+        const origin = airportDatabase.find(a => a.code === code.toUpperCase());
+        if (!origin) return [];
+        return airportDatabase
+            .map(ap => ({
+                ...ap,
+                distanceKm: calcDistanceKm(origin.lat, origin.lon, ap.lat, ap.lon)
+            }))
+            .filter(ap => ap.distanceKm <= maxKm)
+            .sort((a, b) => a.distanceKm - b.distanceKm);
+    }
+
+    const baseFlightTemplates = [
+        {
+            id: 1,
+            airline: "Air India Express",
+            airlineUrl: "https://www.airindiaexpress.com/",
+            flightNo: "IX 345",
+            depTime: "08:45",
+            arrTime: "11:15",
+            duration: "4h 00m (Non-stop)",
+            noBagPrice: 10850,
+            withBagPrice: 12150,
+            baggageAllowance: "7kg Hand + 20kg Check-in",
+            portals: [
+                { name: "Skyscanner", price: 10850, url: "https://www.skyscanner.co.in/" },
+                { name: "Paytm Travel", price: 10890, url: "https://tickets.paytm.com/flights/" },
+                { name: "Google Flights", price: 10920, url: "https://www.google.com/travel/flights" },
+                { name: "Amazon Pay", price: 10980, url: "https://www.amazon.in/flights" },
+                { name: "EaseMyTrip", price: 11050, url: "https://www.easemytrip.com/flights.html" },
+                { name: "Airline Direct", price: 11100, url: "https://www.airindiaexpress.com/" }
+            ]
+        },
+        {
+            id: 2,
+            airline: "IndiGo",
+            airlineUrl: "https://www.goindigo.in/",
+            flightNo: "6E 1403",
+            depTime: "14:20",
+            arrTime: "16:55",
+            duration: "4h 05m (Non-stop)",
+            noBagPrice: 11400,
+            withBagPrice: 12750,
+            baggageAllowance: "7kg Hand + 20kg Check-in",
+            portals: [
+                { name: "Airline Direct", price: 11400, url: "https://www.goindigo.in/" },
+                { name: "Google Flights", price: 11450, url: "https://www.google.com/travel/flights" },
+                { name: "Paytm Travel", price: 11490, url: "https://tickets.paytm.com/flights/" },
+                { name: "Skyscanner", price: 11520, url: "https://www.skyscanner.co.in/" },
+                { name: "MakeMyTrip", price: 11680, url: "https://www.makemytrip.com/flights/" }
+            ]
+        },
+        {
+            id: 3,
+            airline: "Air Arabia",
+            airlineUrl: "https://www.airarabia.com/",
+            flightNo: "G9 422",
+            depTime: "04:15",
+            arrTime: "06:40",
+            duration: "3h 55m (Non-stop)",
+            noBagPrice: 10450,
+            withBagPrice: 11850,
+            baggageAllowance: "10kg Hand + 20kg Check-in",
+            portals: [
+                { name: "Airline Direct", price: 10450, url: "https://www.airarabia.com/" },
+                { name: "Skyscanner", price: 10490, url: "https://www.skyscanner.co.in/" },
+                { name: "Wego", price: 10540, url: "https://www.wego.co.in/" },
+                { name: "Google Flights", price: 10580, url: "https://www.google.com/travel/flights" },
+                { name: "Paytm Travel", price: 10620, url: "https://tickets.paytm.com/flights/" }
+            ]
+        }
+    ];
+
+    let luggageMode = 'both';
+    let selectedDate = "2026-12-15";
+    let calYear = 2026;
+    let calMonth = 11;
+
+    let selectedFromAirports = new Set(["CCJ"]);
+    let selectedToAirports = new Set(["DXB"]);
+    let currentRenderedFlights = [];
+
+    let searchHistory = [
+        { from: "CCJ", to: "DXB", date: "2026-12-15" },
+        { from: "CCJ", to: "DOH", date: "2026-12-18" },
+        { from: "COK", to: "DMM", date: "2026-12-20" }
+    ];
+
+    let alerts = [
+        { from: "CCJ", to: "DXB", date: "2026-12-15", airline: "Air India Express (IX 345)", target: 11200, current: 11850 }
+    ];
+
+    let activeQuoteFlight = null;
+    let selectedModalBaggage = 'nobag';
+
+    function toggleNetRatesVisibility() {
+        showNetRates = !showNetRates;
+        const btn = document.getElementById('eyeNetToggleBtn');
+        const icon = document.getElementById('eyeIcon');
+        const label = document.getElementById('eyeLabel');
+
+        if (showNetRates) {
+            document.body.classList.remove('hide-net-rates');
+            btn.classList.add('active');
+            icon.innerHTML = '&#128065;';
+            label.textContent = 'Site Rate: ON';
+        } else {
+            document.body.classList.add('hide-net-rates');
+            btn.classList.remove('active');
+            icon.innerHTML = '&#128065;';
+            label.textContent = 'Site Rate: OFF';
+        }
+    }
+
+    function toggleTheme() {
+        const body = document.body;
+        const btn = document.getElementById('themeToggle');
+        if (body.getAttribute('data-theme') === 'light') {
+            body.removeAttribute('data-theme');
+            btn.innerHTML = '&#9728; Day Mode';
+        } else {
+            body.setAttribute('data-theme', 'light');
+            btn.innerHTML = '&#9790; Night Mode';
+        }
+    }
+
+    function switchTab(tabId, btn) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(tabId).classList.remove('hidden');
+        btn.classList.add('active');
+    }
+
+    function setLuggageMode(mode, btn) {
+        luggageMode = mode;
+        document.querySelectorAll('.filter-toolbar .luggage-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderFlights();
+    }
+
+    function onAirportInput(side) {
+        const input = document.getElementById(side + 'Code');
+        const fullLabel = document.getElementById(side + 'FullName');
+        const list = document.getElementById(side + 'List');
+        const raw = input.value.trim();
+        const q = raw.toLowerCase();
+
+        const exact = airportDatabase.find(a => a.code.toLowerCase() === q);
+        if (exact) {
+            fullLabel.textContent = `${exact.name}, ${exact.country}`;
+            syncSideNearbyWithPrimary(side);
+        } else if (raw === '') {
+            fullLabel.textContent = "Select airport...";
+        } else {
+            fullLabel.textContent = "Searching...";
+        }
+
+        let matches = airportDatabase.filter(ap =>
+            ap.code.toLowerCase().includes(q) ||
+            ap.name.toLowerCase().includes(q) ||
+            ap.country.toLowerCase().includes(q)
+        );
+
+        if (exact) {
+            const nearby = getNearbyAirportsSorted(exact.code, 450);
+            const otherNearby = nearby.filter(n => n.code !== exact.code);
+            matches = [{ ...exact, distanceKm: 0 }, ...otherNearby];
+        }
+
+        if (matches.length === 0) {
+            list.classList.add('hidden');
+            return;
+        }
+
+        list.innerHTML = matches.slice(0, 10).map(ap => `
+            <div class="autocomplete-item" onclick="selectAirportCode('${side}', '${ap.code}')">
+                <div>
+                    <strong>${ap.code}</strong> &mdash; ${ap.name} <small style="color:var(--text-secondary);">(${ap.country})</small>
+                </div>
+                <div>
+                    ${ap.distanceKm > 0 ? `<span class="ac-badge">${ap.distanceKm} km away</span>` : ''}
+                </div>
+            </div>
+        `).join('');
+        list.classList.remove('hidden');
+    }
+
+    function selectAirportCode(side, code) {
+        const ap = airportDatabase.find(a => a.code === code);
+        document.getElementById(side + 'Code').value = code;
+        document.getElementById(side + 'FullName').textContent = ap ? `${ap.name}, ${ap.country}` : '';
+        document.getElementById(side + 'List').classList.add('hidden');
+        syncSideNearbyWithPrimary(side);
+        updateHeaderSectorPill();
+    }
+
+    function clearAirportField(side) {
+        const input = document.getElementById(side + 'Code');
+        input.value = '';
+        document.getElementById(side + 'FullName').textContent = 'Type code or country...';
+        input.focus();
+        onAirportInput(side);
+    }
+
+    function swapMainSectors() {
+        const fromIn = document.getElementById('fromCode');
+        const toIn = document.getElementById('toCode');
+        const fromLbl = document.getElementById('fromFullName');
+        const toLbl = document.getElementById('toFullName');
+
+        [fromIn.value, toIn.value] = [toIn.value, fromIn.value];
+        [fromLbl.textContent, toLbl.textContent] = [toLbl.textContent, fromLbl.textContent];
+
+        [selectedFromAirports, selectedToAirports] = [selectedToAirports, selectedFromAirports];
+        updateNearbyBadges();
+        updateHeaderSectorPill();
+        renderFlights();
+    }
+
+    function toggleSideNearbyPopover(e, side) {
+        e.stopPropagation();
+        document.getElementById('fareCalendarPopover').classList.add('hidden');
+        const targetPop = document.getElementById(side + 'NearbyPopover');
+        const otherSide = side === 'from' ? 'to' : 'from';
+        document.getElementById(otherSide + 'NearbyPopover').classList.add('hidden');
+
+        targetPop.classList.toggle('hidden');
+        if (!targetPop.classList.contains('hidden')) {
+            renderSideNearbyList(side);
+        }
+    }
+
+    function closeAllNearbyPopovers() {
+        document.getElementById('fromNearbyPopover').classList.add('hidden');
+        document.getElementById('toNearbyPopover').classList.add('hidden');
+    }
+
+    function syncSideNearbyWithPrimary(side) {
+        const code = document.getElementById(side + 'Code').value.trim().toUpperCase() || (side === 'from' ? 'CCJ' : 'DXB');
+        if (side === 'from') {
+            selectedFromAirports = new Set([code]);
+        } else {
+            selectedToAirports = new Set([code]);
+        }
+        renderSideNearbyList(side);
+        updateNearbyBadges();
+    }
+
+    function renderSideNearbyList(side) {
+        const primaryCode = document.getElementById(side + 'Code').value.trim().toUpperCase() || (side === 'from' ? 'CCJ' : 'DXB');
+        const maxKm = side === 'from' ? 400 : 250;
+        const nearbyList = getNearbyAirportsSorted(primaryCode, maxKm);
+        const activeSet = side === 'from' ? selectedFromAirports : selectedToAirports;
+        const container = document.getElementById(side === 'from' ? 'nearbyFromList' : 'nearbyToList');
+
+        container.innerHTML = nearbyList.map(ap => {
+            const isChecked = activeSet.has(ap.code);
+            return `
+                <label class="nearby-check-item">
+                    <div class="nearby-check-left">
+                        <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSingleSideAirport('${side}', '${ap.code}', this.checked)">
+                        <span><strong>${ap.code}</strong> &mdash; ${ap.name}</span>
+                    </div>
+                    <span class="dist-badge">${ap.distanceKm === 0 ? 'Main' : ap.distanceKm + ' km'}</span>
+                </label>
+            `;
+        }).join('');
+    }
+
+    function toggleSingleSideAirport(side, code, isChecked) {
+        const activeSet = side === 'from' ? selectedFromAirports : selectedToAirports;
+        if (isChecked) {
+            activeSet.add(code);
+        } else if (activeSet.size > 1) {
+            activeSet.delete(code);
+        }
+        renderSideNearbyList(side);
+        updateNearbyBadges();
+    }
+
+    function selectAllSideNearby(side, selectAll) {
+        const primaryCode = document.getElementById(side + 'Code').value.trim().toUpperCase() || (side === 'from' ? 'CCJ' : 'DXB');
+        const maxKm = side === 'from' ? 400 : 250;
+        const nearbyList = getNearbyAirportsSorted(primaryCode, maxKm);
+
+        if (side === 'from') {
+            selectedFromAirports = selectAll ? new Set(nearbyList.map(a => a.code)) : new Set([primaryCode]);
+        } else {
+            selectedToAirports = selectAll ? new Set(nearbyList.map(a => a.code)) : new Set([primaryCode]);
+        }
+        renderSideNearbyList(side);
+        updateNearbyBadges();
+    }
+
+    function updateNearbyBadges() {
+        const fromBtn = document.getElementById('fromNearbyBtn');
+        const fromBadge = document.getElementById('fromNearbyBadge');
+        if (selectedFromAirports.size > 1) {
+            fromBtn.classList.add('active');
+            fromBadge.textContent = `+${selectedFromAirports.size - 1}`;
+        } else {
+            fromBtn.classList.remove('active');
+            fromBadge.textContent = 'OFF';
+        }
+
+        const toBtn = document.getElementById('toNearbyBtn');
+        const toBadge = document.getElementById('toNearbyBadge');
+        if (selectedToAirports.size > 1) {
+            toBtn.classList.add('active');
+            toBadge.textContent = `+${selectedToAirports.size - 1}`;
+        } else {
+            toBtn.classList.remove('active');
+            toBadge.textContent = 'OFF';
+        }
+    }
+
+    function applySideNearbyAndSearch() {
+        closeAllNearbyPopovers();
+        executeSearch();
+    }
+
+    function updateHeaderSectorPill() {
+        const f = document.getElementById('fromCode').value.trim().toUpperCase() || 'CCJ';
+        const t = document.getElementById('toCode').value.trim().toUpperCase() || 'DXB';
+        const fExtra = selectedFromAirports.size > 1 ? ` (+${selectedFromAirports.size - 1})` : '';
+        const tExtra = selectedToAirports.size > 1 ? ` (+${selectedToAirports.size - 1})` : '';
+        document.getElementById('headerSectorInfo').innerHTML = `${f}${fExtra} &#8594; ${t}${tExtra} &bull; ${selectedDate}`;
+    }
+
+    function getSimulatedDateFare(dateStr) {
+        const dayNum = parseInt(dateStr.split('-')[2], 10);
+        const mod = (dayNum * 7) % 10;
+        if (mod <= 3) return { price: 10450 + mod * 150 + CUSTOMER_MARKUP, tier: 'green' };
+        if (mod <= 6) return { price: 12300 + mod * 200 + CUSTOMER_MARKUP, tier: 'yellow' };
+        return { price: 15800 + mod * 250 + CUSTOMER_MARKUP, tier: 'red' };
+    }
+
+    function toggleFareCalendar(e) {
+        e.stopPropagation();
+        closeAllNearbyPopovers();
+        const pop = document.getElementById('fareCalendarPopover');
+        pop.classList.toggle('hidden');
+        if (!pop.classList.contains('hidden')) {
+            renderFareCalendar();
+        }
+    }
+
+    function changeCalMonth(delta) {
+        calMonth += delta;
+        if (calMonth > 11) { calMonth = 0; calYear++; }
+        if (calMonth < 0) { calMonth = 11; calYear--; }
+        renderFareCalendar();
+    }
+
+    function renderFareCalendar() {
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        document.getElementById('calMonthTitle').textContent = `${monthNames[calMonth]} ${calYear}`;
+
+        const firstDay = new Date(calYear, calMonth, 1).getDay();
+        const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+        const grid = document.getElementById('calDaysGrid');
+        grid.innerHTML = '';
+
+        for (let i = 0; i < firstDay; i++) {
+            grid.innerHTML += `<div></div>`;
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+            const mm = String(calMonth + 1).padStart(2, '0');
+            const dd = String(d).padStart(2, '0');
+            const fullDate = `${calYear}-${mm}-${dd}`;
+            const fareInfo = getSimulatedDateFare(fullDate);
+            const colorClass = fareInfo.tier === 'green' ? 'cal-green' : (fareInfo.tier === 'yellow' ? 'cal-yellow' : 'cal-red');
+            const isSel = fullDate === selectedDate ? 'selected' : '';
+
+            grid.innerHTML += `
+                <div class="cal-day ${colorClass} ${isSel}" onclick="pickCalendarDate('${fullDate}', ${fareInfo.price}, '${fareInfo.tier}')">
+                    <span class="d-num">${d}</span>
+                    <span class="d-rate">&#8377;${(fareInfo.price / 1000).toFixed(1)}k</span>
+                </div>
+            `;
+        }
+    }
+
+    function pickCalendarDate(dateStr, price, tier) {
+        selectedDate = dateStr;
+        document.getElementById('selectedDateText').textContent = dateStr;
+        const badge = document.getElementById('selectedDateBadge');
+        badge.innerHTML = `&#8377;${price.toLocaleString('en-IN')}`;
+        badge.className = `date-fare-pill ${tier === 'green' ? 'fare-low' : (tier === 'yellow' ? 'fare-mid' : 'fare-high')}`;
+        document.getElementById('fareCalendarPopover').classList.add('hidden');
+        updateHeaderSectorPill();
+        renderFlights();
+    }
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.input-group')) {
+            document.querySelectorAll('.autocomplete-list').forEach(el => el.classList.add('hidden'));
+            document.getElementById('fareCalendarPopover').classList.add('hidden');
+            closeAllNearbyPopovers();
+        }
+    });
+
+    function renderHistory() {
+        const container = document.getElementById('historyChips');
+        container.innerHTML = searchHistory.map((item, idx) => `
+            <div class="history-chip" onclick="applyHistorySearch(${idx})">
+                <span>${item.from} &#8594; ${item.to} (${item.date})</span>
+            </div>
+        `).join('');
+    }
+
+    function applyHistorySearch(idx) {
+        const item = searchHistory[idx];
+        selectAirportCode('from', item.from);
+        selectAirportCode('to', item.to);
+        selectedDate = item.date;
+        document.getElementById('selectedDateText').textContent = item.date;
+        updateHeaderSectorPill();
+        renderFlights();
+    }
+
+    function executeSearch() {
+        const from = document.getElementById('fromCode').value.trim().toUpperCase();
+        const to = document.getElementById('toCode').value.trim().toUpperCase();
+
+        if (from && to) {
+            searchHistory = searchHistory.filter(h => !(h.from === from && h.to === to && h.date === selectedDate));
+            searchHistory.unshift({ from, to, date: selectedDate });
+            if (searchHistory.length > 5) searchHistory.pop();
+            renderHistory();
+        }
+        updateHeaderSectorPill();
+        renderFlights();
+    }
+
+    function renderFlights() {
+        const primaryFrom = document.getElementById('fromCode').value.trim().toUpperCase() || 'CCJ';
+        const primaryTo = document.getElementById('toCode').value.trim().toUpperCase() || 'DXB';
+
+        const fromNearby = getNearbyAirportsSorted(primaryFrom, 400).filter(a => selectedFromAirports.has(a.code));
+        const toNearby = getNearbyAirportsSorted(primaryTo, 250).filter(a => selectedToAirports.has(a.code));
+
+        const origins = fromNearby.length ? fromNearby : [{ code: primaryFrom, distanceKm: 0 }];
+        const dests = toNearby.length ? toNearby : [{ code: primaryTo, distanceKm: 0 }];
+
+        let flightPool = [];
+
+        if (origins.length === 1 && dests.length === 1) {
+            flightPool = baseFlightTemplates.map((tpl) => ({
+                ...tpl,
+                uid: `${primaryFrom}-${primaryTo}-${tpl.id}`,
+                fromCode: primaryFrom,
+                toCode: primaryTo,
+                distanceLabel: 'Exact Sector'
+            }));
+        } else {
+            origins.forEach((orig, oIdx) => {
+                dests.forEach((dest, dIdx) => {
+                    const tpl = baseFlightTemplates[(oIdx + dIdx) % baseFlightTemplates.length];
+                    const fareOffset = (orig.distanceKm === 0 && dest.distanceKm === 0) ? 0 : ((oIdx * 250) - (dIdx * 180));
+                    const noBag = Math.max(8900, tpl.noBagPrice + fareOffset);
+                    const withBag = noBag + (tpl.withBagPrice - tpl.noBagPrice);
+
+                    flightPool.push({
+                        ...tpl,
+                        uid: `${orig.code}-${dest.code}-${tpl.id}`,
+                        fromCode: orig.code,
+                        toCode: dest.code,
+                        noBagPrice: noBag,
+                        withBagPrice: withBag,
+                        distanceLabel: (orig.distanceKm === 0 && dest.distanceKm === 0)
+                            ? 'Primary Airport'
+                            : `${orig.code} (${orig.distanceKm}km) &#8594; ${dest.code} (${dest.distanceKm}km)`,
+                        portals: tpl.portals.map(p => ({
+                            ...p,
+                            price: Math.max(8900, p.price + fareOffset)
+                        }))
+                    });
+                });
+            });
+        }
+
+        flightPool.sort((a, b) => {
+            const priceA = luggageMode === 'withbag' ? a.withBagPrice : a.noBagPrice;
+            const priceB = luggageMode === 'withbag' ? b.withBagPrice : b.noBagPrice;
+            return priceA - priceB;
+        });
+
+        currentRenderedFlights = flightPool;
+        const container = document.getElementById('flightResults');
+        container.innerHTML = '';
+
+        flightPool.forEach((flight, index) => {
+            const sortedPortals = [...flight.portals].sort((a, b) => a.price - b.price);
+            const bagDiff = flight.withBagPrice - flight.noBagPrice;
+
+            const portalsHtml = sortedPortals.map(p => {
+                const netPortalNoBag = p.price;
+                const netPortalDisplayed = luggageMode === 'withbag' ? (p.price + bagDiff) : p.price;
+                const customerPortalPrice = netPortalDisplayed + CUSTOMER_MARKUP;
+                return `
+                    <div class="portal-chip-wrap">
+                        <a href="${p.url}" target="_blank" class="portal-chip-link" title="Open ${p.name} Website">
+                            <span>${p.name} &#8599;</span>
+                            <div class="portal-price-stack">
+                                <span class="p-price">&#8377;${customerPortalPrice.toLocaleString('en-IN')}</span>
+                                <span class="p-net-red">Site: &#8377;${netPortalDisplayed.toLocaleString('en-IN')}</span>
+                            </div>
+                        </a>
+                        <button type="button" class="portal-quote-btn" onclick="openShareModal('${flight.uid}', ${netPortalNoBag}, '${p.name}')" title="Share ${p.name} Rate Quote">&#8599;</button>
+                    </div>
+                `;
+            }).join('');
+
+            const custNoBag = flight.noBagPrice + CUSTOMER_MARKUP;
+            const custWithBag = flight.withBagPrice + CUSTOMER_MARKUP;
+
+            let baggageHtml = '';
+            if (luggageMode === 'both') {
+                baggageHtml = `
+                    <div class="baggage-split">
+                        <div class="bag-box">
+                            <span class="bag-lbl">&#127890; Hand Bag Only</span>
+                            <strong>&#8377;${custNoBag.toLocaleString('en-IN')}</strong>
+                            <span class="net-rate-red">Site Rate: &#8377;${flight.noBagPrice.toLocaleString('en-IN')}</span>
+                        </div>
+                        <div class="bag-box with-bag">
+                            <span class="bag-lbl">&#129523; ${flight.baggageAllowance}</span>
+                            <strong>&#8377;${custWithBag.toLocaleString('en-IN')}</strong>
+                            <span class="net-rate-red">Site Rate: &#8377;${flight.withBagPrice.toLocaleString('en-IN')}</span>
+                        </div>
+                    </div>
+                `;
+            } else if (luggageMode === 'nobag') {
+                baggageHtml = `
+                    <div class="baggage-split" style="grid-template-columns: 1fr;">
+                        <div class="bag-box">
+                            <span class="bag-lbl">&#127890; Hand Bag Only (Cabin)</span>
+                            <strong>&#8377;${custNoBag.toLocaleString('en-IN')}</strong>
+                            <span class="net-rate-red">Site Rate: &#8377;${flight.noBagPrice.toLocaleString('en-IN')}</span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                baggageHtml = `
+                    <div class="baggage-split" style="grid-template-columns: 1fr;">
+                        <div class="bag-box with-bag">
+                            <span class="bag-lbl">&#129523; ${flight.baggageAllowance}</span>
+                            <strong>&#8377;${custWithBag.toLocaleString('en-IN')}</strong>
+                            <span class="net-rate-red">Site Rate: &#8377;${flight.withBagPrice.toLocaleString('en-IN')}</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const isCheapest = index === 0;
+            const card = document.createElement('div');
+            card.className = `flight-card ${isCheapest ? 'cheapest-card' : ''}`;
+            card.innerHTML = `
+                ${isCheapest ? '<div class="lowest-tag">&#9733; Lowest Fare</div>' : ''}
+                <div>
+                    <div class="sector-tag">${flight.fromCode} &#8594; ${flight.toCode} &bull; ${flight.distanceLabel}</div>
+                    <div class="card-header">
+                        <a href="${flight.airlineUrl}" target="_blank" class="airline-link">${flight.airline} &#8599;</a>
+                        <span class="flight-no">${flight.flightNo}</span>
+                    </div>
+                    <div class="route-row">
+                        <div class="time-box">
+                            <strong>${flight.depTime}</strong>
+                            <span>${flight.fromCode}</span>
+                        </div>
+                        <div class="duration-box">
+                            <div>${flight.duration}</div>
+                            <div>&mdash;&mdash;&mdash;&#9992;&mdash;&mdash;&mdash;</div>
+                        </div>
+                        <div class="time-box" style="text-align:right;">
+                            <strong>${flight.arrTime}</strong>
+                            <span>${flight.toCode}</span>
+                        </div>
+                    </div>
+                    ${baggageHtml}
+                    <div class="portal-rates">
+                        <div class="portal-rates-title">Portal Rates (Click portal to open &bull; Click &#8599; to quote that exact rate):</div>
+                        <div class="portal-list">${portalsHtml}</div>
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <button class="btn-alert" onclick="addFlightToAlert('${flight.uid}')">&#128276; Set Alert</button>
+                    <button class="btn-share" onclick="openShareModal('${flight.uid}')">&#8599; Share Quote</button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function onAlertAirportInput(prefix) {
+        const code = document.getElementById(prefix + 'Code').value.trim().toUpperCase();
+        const ap = airportDatabase.find(a => a.code === code);
+        document.getElementById(prefix + 'Full').textContent = ap ? `${ap.name}, ${ap.country}` : '';
+    }
+
+    function swapAlertSectors() {
+        const f = document.getElementById('alertFromCode');
+        const t = document.getElementById('alertToCode');
+        [f.value, t.value] = [t.value, f.value];
+        onAlertAirportInput('alertFrom');
+        onAlertAirportInput('alertTo');
+    }
+
+    function addFlightToAlert(uid) {
+        const flight = currentRenderedFlights.find(f => f.uid === uid);
+        if (!flight) return;
+        const currentCustomerFare = (luggageMode === 'withbag' ? flight.withBagPrice : flight.noBagPrice) + CUSTOMER_MARKUP;
+
+        alerts.push({
+            from: flight.fromCode,
+            to: flight.toCode,
+            date: selectedDate,
+            airline: `${flight.airline} (${flight.flightNo})`,
+            target: currentCustomerFare - 500,
+            current: currentCustomerFare
+        });
+        renderAlerts();
+        alert(`Price Alert added for ${flight.fromCode} -> ${flight.toCode} (${flight.airline})!`);
+    }
+
+    function addManualAlert() {
+        const from = document.getElementById('alertFromCode').value.trim().toUpperCase();
+        const to = document.getElementById('alertToCode').value.trim().toUpperCase();
+        const date = document.getElementById('alertDate').value;
+        const target = parseInt(document.getElementById('alertTarget').value) || 11000;
+
+        alerts.push({
+            from,
+            to,
+            date,
+            airline: "Any Airline",
+            target,
+            current: target + 650
+        });
+        renderAlerts();
+    }
+
+    function removeAlert(index) {
+        alerts.splice(index, 1);
+        renderAlerts();
+    }
+
+    function renderAlerts() {
+        document.getElementById('alertCount').textContent = alerts.length;
+        const container = document.getElementById('alertsList');
+        container.innerHTML = '';
+
+        alerts.forEach((al, idx) => {
+            const reached = al.current <= al.target;
+            const card = document.createElement('div');
+            card.className = 'flight-card';
+            card.innerHTML = `
+                <div>
+                    <div class="card-header">
+                        <strong>${al.from} &#8594; ${al.to}</strong>
+                        <span style="padding:4px 12px; border-radius:12px; font-size:0.82rem; font-weight:600; background:${reached ? 'rgba(16,185,129,0.2)' : 'rgba(245,158,11,0.2)'}; color:${reached ? '#10b981' : '#fbbf24'};">
+                            ${reached ? 'Target Reached!' : 'Tracking'}
+                        </span>
+                    </div>
+                    <div style="font-size:0.92rem; color:var(--text-secondary); margin-bottom:12px;">
+                        Date: <strong>${al.date}</strong> | ${al.airline}
+                    </div>
+                    <div style="display:flex; justify-content:space-between; background:rgba(0,0,0,0.22); padding:12px; border-radius:11px;">
+                        <div><small style="color:var(--text-secondary);">Target Fare</small><strong style="display:block; color:var(--accent-green); font-size:1.05rem;">&#8377;${al.target.toLocaleString('en-IN')}</strong></div>
+                        <div style="text-align:right;"><small style="color:var(--text-secondary);">Current Lowest</small><strong style="display:block; font-size:1.05rem;">&#8377;${al.current.toLocaleString('en-IN')}</strong></div>
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <button class="btn-outline" style="border-color:#ef4444; color:#ef4444;" onclick="removeAlert(${idx})">Remove Alert</button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function openShareModal(uid, portalNoBagRate = null, portalName = null) {
+        const flight = currentRenderedFlights.find(f => f.uid === uid);
+        if (!flight) return;
+
+        const fromAp = airportDatabase.find(a => a.code === flight.fromCode);
+        const toAp = airportDatabase.find(a => a.code === flight.toCode);
+        const bagDiff = flight.withBagPrice - flight.noBagPrice;
+
+        const effectiveNoBag = portalNoBagRate !== null ? portalNoBagRate : flight.noBagPrice;
+        const effectiveWithBag = portalNoBagRate !== null ? (portalNoBagRate + bagDiff) : flight.withBagPrice;
+
+        activeQuoteFlight = {
+            ...flight,
+            noBagPrice: effectiveNoBag,
+            withBagPrice: effectiveWithBag,
+            selectedPortal: portalName,
+            fromLabel: fromAp ? `${fromAp.code} - ${fromAp.name}` : flight.fromCode,
+            toLabel: toAp ? `${toAp.code} - ${toAp.name}` : flight.toCode,
+            date: selectedDate
+        };
+        selectModalFareType(luggageMode === 'withbag' ? 'withbag' : 'nobag');
+        document.getElementById('shareModal').style.display = 'flex';
+    }
+
+    function selectModalFareType(type) {
+        selectedModalBaggage = type;
+        document.getElementById('modalNoBagBtn').classList.toggle('active', type === 'nobag');
+        document.getElementById('modalWithBagBtn').classList.toggle('active', type === 'withbag');
+        const base = type === 'withbag' ? activeQuoteFlight.withBagPrice : activeQuoteFlight.noBagPrice;
+        document.getElementById('customQuotePrice').value = base + CUSTOMER_MARKUP;
+        updateQuotePreview();
+    }
+
+    function buildUpiPaymentLink(amount) {
+        const pa = encodeURIComponent(upiSettings.upiId.trim());
+        const pn = encodeURIComponent(upiSettings.bizName.trim());
+        const tn = encodeURIComponent(`Flight ${activeQuoteFlight.fromCode}-${activeQuoteFlight.toCode}`);
+        const am = Number(amount).toFixed(2);
+        return `upi://pay?pa=${pa}&pn=${pn}&am=${am}&cu=INR&tn=${tn}`;
+    }
+
+    function updateQuotePreview() {
+        if (!activeQuoteFlight) return;
+        const finalPrice = parseInt(document.getElementById('customQuotePrice').value) || 0;
+        const bagLabel = selectedModalBaggage === 'withbag'
+            ? `Baggage Included: ${activeQuoteFlight.baggageAllowance}`
+            : `Cabin Baggage Only (Hand Bag)`;
+
+        document.getElementById('qBizHeader').textContent = upiSettings.bizName;
+        document.getElementById('qDate').textContent = activeQuoteFlight.date;
+        document.getElementById('qRoute').innerHTML = `${activeQuoteFlight.fromLabel} &#8594; ${activeQuoteFlight.toLabel}`;
+        document.getElementById('qAirline').textContent = `${activeQuoteFlight.airline} (${activeQuoteFlight.flightNo})`;
+        document.getElementById('qBaggageInfo').textContent = bagLabel;
+        document.getElementById('qDep').textContent = activeQuoteFlight.depTime;
+        document.getElementById('qArr').textContent = activeQuoteFlight.arrTime;
+        document.getElementById('qStops').textContent = activeQuoteFlight.duration;
+        document.getElementById('qFinalPrice').innerHTML = `&#8377;${finalPrice.toLocaleString('en-IN')}`;
+
+        const upiUri = buildUpiPaymentLink(finalPrice);
+        const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUri)}`;
+        document.getElementById('qQrImage').src = qrApiUrl;
+        document.getElementById('qUpiIdDisplay').textContent = `UPI ID: ${upiSettings.upiId}`;
+        document.getElementById('qDirectUpiLink').href = upiUri;
+    }
+
+    function getFormattedQuoteMessage() {
+        const finalPrice = parseInt(document.getElementById('customQuotePrice').value) || 0;
+        const bagLabel = selectedModalBaggage === 'withbag'
+            ? activeQuoteFlight.baggageAllowance
+            : `Hand Bag Only (No Check-in Bag)`;
+        const upiUri = buildUpiPaymentLink(finalPrice);
+
+        return `*FLIGHT FARE QUOTE - ${upiSettings.bizName}*\n` +
+               `Date: ${activeQuoteFlight.date}\n` +
+               `Route: ${activeQuoteFlight.fromLabel} \u2192 ${activeQuoteFlight.toLabel}\n` +
+               `Airline: ${activeQuoteFlight.airline} (${activeQuoteFlight.flightNo})\n` +
+               `Baggage: ${bagLabel}\n` +
+               `Time: ${activeQuoteFlight.depTime} - ${activeQuoteFlight.arrTime} (${activeQuoteFlight.duration})\n` +
+               `*Total Ticket Fare: \u20B9${finalPrice.toLocaleString('en-IN')}*\n\n` +
+               `*Pay via UPI (${upiSettings.upiId}):*\n${upiUri}\n\n` +
+               `_Fares are subject to seat availability._`;
+    }
+
+    function shareToWhatsApp() {
+        const quoteText = getFormattedQuoteMessage();
+        const webWhatsAppUrl = `https://web.whatsapp.com/send?text=${encodeURIComponent(quoteText)}`;
+        window.open(webWhatsAppUrl, '_blank');
+    }
+
+    function copyQuoteText() {
+        navigator.clipboard.writeText(getFormattedQuoteMessage());
+        alert("Customer quote & UPI payment link copied!");
+    }
+
+    function openUpiSettingsModal() {
+        document.getElementById('settingBizName').value = upiSettings.bizName;
+        document.getElementById('settingUpiId').value = upiSettings.upiId;
+        document.getElementById('upiSettingsModal').style.display = 'flex';
+    }
+
+    function saveUpiSettings() {
+        const biz = document.getElementById('settingBizName').value.trim() || 'DiGi Travel Services';
+        const upi = document.getElementById('settingUpiId').value.trim() || 'digihub@federal';
+        upiSettings.bizName = biz;
+        upiSettings.upiId = upi;
+        localStorage.setItem('digi_travel_biz_name', biz);
+        localStorage.setItem('digi_travel_upi_id', upi);
+        closeModal('upiSettingsModal');
+        if (activeQuoteFlight) {
+            updateQuotePreview();
+        }
+        alert("UPI Settings saved successfully!");
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+
+    updateHeaderSectorPill();
+    renderHistory();
+    renderFlights();
+    renderAlerts();
+</script>
+
+</body>
+</html>
